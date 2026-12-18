@@ -1,7 +1,16 @@
 name: Auto Build and Release
 
-# 纯手动触发
+# 推送到 custom 分支自动触发；也可在 Actions 页面手动触发
 on:
+  push:
+    branches:
+      - custom
+    paths-ignore:
+      - "README.md"
+      - "README_en.md"
+      - "LICENSE.LGPL"
+      - ".gitignore"
+      - ".workbuddy/**"
   workflow_dispatch:
 
 jobs:
@@ -97,17 +106,22 @@ jobs:
 
           # 5. 生成 Release 描述文本
           cat > release_body.txt <<EOF
-          ### UI主题皮肤包含：\`modernz\`、\`modern_glass\` 和 \`uosc\` + 多种菜单风格
+          ### 基于 [akFace/mpv.config](https://github.com/akFace/mpv.config) 的自定义配置
 
-          - 如何自定义配置 mpv.conf 与快捷键/菜单 input.conf，在更新版本时直接覆盖不受影响？ 📢 [查看文档](https://mpvconfig.github.io/docs/custom.html)
-          - 推荐： 油猴脚本 ⇢ [使用 mpv 播放网页中的视频](https://github.com/akFace/play-with-mpv)
-          - 📔 [Docs Guide](https://mpvconfig.github.io/docs/en)  | 🛠 [详细使用教程](https://mpvconfig.github.io/docs/install.html) | 🚀 [更新教程](https://mpvconfig.github.io/docs/update.html) | 🍭 [超分滤镜说明指南](https://mpvconfig.github.io/docs/shaders.html) | ⌨ [常用快捷键](https://mpvconfig.github.io/docs/shortcuts.html) | 🎨 [界面设置](https://mpvconfig.github.io/docs/conf.html) | 🎯 [主题效果预览](https://mpvconfig.github.io/docs/preview.html)
+          本项目复刻自 [akFace/mpv.config](https://github.com/akFace/mpv.config)，原项目详情、完整文档见上文链接。本仓库仅在原模板上做了以下自定义改动：
+
+          #### 相对原版的改动
+
+          - **窗口固定为 1280×720**：任意分辨率视频（含超宽屏）等比缩放居中显示，不裁剪、不拉伸，多余部分为黑边。新增 \`custom-opts.conf\`（\`geometry=1280x720\`、\`keepaspect=yes\`），\`mpv.conf\` 启用 include 并注释 \`autofit=60%\`
+          - **视频画面鼠标操作**：左键单击 播放/暂停，左键双击 无操作，中键 全屏/退出全屏（\`input.conf\` 及繁体中文、英文输入配置同步修改）
+          - **关闭 celebi 的 autofit 记忆**：\`script-opts/celebi.conf\` 中 \`autofit=no\`，避免启动时恢复旧窗口尺寸
+          - 其余模板内容（\`modernz\`、\`uosc\`、\`modern_glass\` 皮肤及脚本）保持原样
 
           > [!TIP]
           >
           > - 请选择喜欢的某一套下载，每一个压缩包都已包含所有配置文件，解压放到配置文件夹下，重启播放器即可
-          > - Note: \`UIName_language.zip\` 前缀为UI主题名称，后缀为不同的语言，**中文版建议下载 \`_zh.zip\` 后缀版本**。 \`modern_glass\` 是模拟液态玻璃UI比较吃性能，建议在性能较好的设备上使用。
-          > - 不想折腾教程的 ⇢ [懒人整合安装包解压直接用，所有功能一致](https://mpvconfig.github.io/docs/download)
+          > - \`UIName_language.zip\` 前缀为 UI 主题名称，后缀为语言，**中文版建议下载 \`_zh.zip\` 后缀版本**
+          > - 原项目文档：[https://mpvconfig.github.io/docs/](https://mpvconfig.github.io/docs/)
 
           ---
 
@@ -154,6 +168,10 @@ jobs:
           NEW_VERSION: ${{ steps.release_info.outputs.NEW_TAG }}
         shell: bash
         run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "未配置 DISCORD_WEBHOOK_URL，跳过通知"
+            exit 0
+          fi
           # 1. 提取纯净的日志内容
           MSG_CONTENT=$(awk '/### Update log:/{flag=1} flag' release_body.txt)
 
@@ -174,7 +192,7 @@ jobs:
 
           content = f'''🚀 **【新版本 / New Version!】：{version}**
 
-          ⇢ [Release latest](https://github.com/akFace/mpv.config/releases/latest)
+          ⇢ [Release latest](https://github.com/{repo}/releases/latest)
 
           {body}'''
 
@@ -185,7 +203,7 @@ jobs:
               'avatar_url': 'https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png',
               'thread_name': f'🚀 新版本 / New Version {version}'
           }))
-          " "$NEW_VERSION" "${{ github.repository }}" "$MSG_CONTENT")
+          " "$NEW_VERSION" "${GITHUB_REPOSITORY}" "$MSG_CONTENT")
 
           # 4. 发送到 Discord
           echo "正在发送到 Discord..."

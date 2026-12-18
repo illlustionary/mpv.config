@@ -1,6 +1,14 @@
 # mpv.config（自定义版）
 
-本项目复刻自 [akFace/mpv.config](https://github.com/akFace/mpv.config)，项目详情、完整功能说明与使用教程请见原项目及其[文档](https://mpvconfig.github.io/docs/)。
+本项目复刻自 [akFace/mpv.config](https://github.com/akFace/mpv.config)，原项目详情、完整功能说明与使用教程请见原项目及其[文档](https://mpvconfig.github.io/docs/)。
+
+## 下载与安装
+
+- 下载地址：[本仓库 Releases](https://github.com/illlustionary/mpv.config/releases/latest)
+- 每个压缩包已包含完整配置，解压后放到 mpv 配置目录（Windows 便携版为与 `mpv.exe` 同级的 `portable_config/`），重启播放器即可
+- 压缩包命名：`<皮肤>_<语言>.zip`，皮肤可选 `modernz`、`uosc`、`modern_glass`，语言可选 `zh`、`zh-TW`、`en`，**中文用户建议下载 `_zh.zip`**
+
+## 相对原版的改动
 
 本仓库在原模板基础上仅做以下自定义改动：
 
@@ -15,15 +23,16 @@
 - **关闭 celebi 的 autofit 记忆**：`src/common/script-opts/celebi.conf` 中 `autofit=no`，避免启动时从运行态 `celebi.txt` 恢复旧窗口尺寸
 - `.gitignore` 追加运行态文件排除项：`cache/`、`watch_later/`、`recent.json`、`danmaku-history.json`、`celebi.txt`、`switch-opts-backup.json`、`backup-*/`、`*.bak`
 
-ModernZ / uosc 皮肤文件未作修改。
+ModernZ / uosc 皮肤文件未作修改，其余模板内容保持原样。
 
-## 构建
+## 构建与发布
 
-压缩包通过仓库自带 `build.js` 流水线构建：
+- 推送到 `custom` 分支会自动触发 GitHub Actions（`.github/workflows/release.yml`）构建并发布 Release，包含 9 个 zip（3 套皮肤 × 3 种语言）
+- 也可在本地构建：
 
 ```bash
 npm install
 npm run build
 ```
 
-产物位于 `dist/`，共 9 个 zip（3 套皮肤 × 3 种语言：中文、繁体中文、英文）。
+产物位于 `dist/`。也可在 Actions 页面手动触发 `Auto Build and Release`。
