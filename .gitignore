@@ -49,3 +49,15 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+
+cache/
+watch_later/
+recent.json
+danmaku-history.json
+celebi.txt
+switch-opts-backup.json
+backup-*/
+*.bak
+
+# WorkBuddy local workspace
+.workbuddy/
