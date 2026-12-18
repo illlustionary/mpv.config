@@ -40,8 +40,11 @@ jobs:
           LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
           if [ -z "$LAST_TAG" ]; then
             LAST_TAG="v1.0.0"
+            LOG_RANGE="HEAD"
+          else
+            LOG_RANGE="$LAST_TAG..HEAD"
           fi
-          echo "Last Tag: $LAST_TAG"
+          echo "Last Tag: $LAST_TAG (log range: $LOG_RANGE)"
 
           # 2. 自动递增版本号 (Patch + 1)
           VERSION_NUM=${LAST_TAG#v}
@@ -53,7 +56,7 @@ jobs:
           echo "NEW_TAG=$NEW_TAG" >> "$GITHUB_OUTPUT"
 
           # 3. 判断是否有多位贡献者 (>= 2人)
-          UNIQUE_AUTHORS=$(git log "$LAST_TAG"..HEAD --pretty=format:"%an" | sort -u)
+          UNIQUE_AUTHORS=$(git log "$LOG_RANGE" --pretty=format:"%an" | sort -u)
           AUTHOR_COUNT=$(echo "$UNIQUE_AUTHORS" | grep -v '^$' | wc -l | tr -d ' ')
           SHOW_AUTHOR=false
           if [ "$AUTHOR_COUNT" -ge 2 ]; then
@@ -62,7 +65,7 @@ jobs:
           echo "是否有多个贡献者: $SHOW_AUTHOR ($AUTHOR_COUNT 人)"
 
           # 4. 提取并格式化日志
-          RAW_LOGS=$(git log "$LAST_TAG"..HEAD --pretty=format:"%h|%H|%an|%s" -- . ':(exclude)README.md' ':(exclude)README_en.md' || true)
+          RAW_LOGS=$(git log "$LOG_RANGE" --pretty=format:"%h|%H|%an|%s" -- . ':(exclude)README.md' ':(exclude)README_en.md' || true)
 
           COMMITS=""
           while IFS='|' read -r short_hash full_hash author subject; do
