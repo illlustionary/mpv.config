@@ -117,6 +117,7 @@ jobs:
 
           - **窗口固定为 1280×720**：任意分辨率视频（含超宽屏）等比缩放居中显示，不裁剪、不拉伸，多余部分为黑边。新增 \`custom-opts.conf\`（\`geometry=1280x720\`、\`keepaspect=yes\`），\`mpv.conf\` 启用 include 并注释 \`autofit=60%\`
           - **视频画面鼠标操作**：左键单击 播放/暂停，左键双击 无操作，中键 全屏/退出全屏（\`input.conf\` 及繁体中文、英文输入配置同步修改）
+          - **右半屏滚轮调节音量**：鼠标位于画面右半屏时，滚轮上下调节 mpv 自身音量（步进 ±2，显示 OSD 提示），左半屏不响应；\`volume-max\` 调整为 200。新增 \`scripts/right-wheel-volume.lua\`，三套语言输入配置同步修改
           - **关闭 celebi 的 autofit 记忆**：\`script-opts/celebi.conf\` 中 \`autofit=no\`，避免启动时恢复旧窗口尺寸
           - 其余模板内容（\`modernz\`、\`uosc\`、\`modern_glass\` 皮肤及脚本）保持原样
 

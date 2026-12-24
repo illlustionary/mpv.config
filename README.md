@@ -20,6 +20,9 @@
   - 左键双击：无操作（`MBTN_LEFT_DBL ignore`，覆盖 mpv 内置的双击全屏）
   - 鼠标中键：全屏 / 退出全屏
   - 原 `set autofit` 窗口大小菜单项保留未动，固定窗口方案下请勿使用
+- **右半屏滚轮调节音量**：仅鼠标位于画面右半屏时，滚轮上下调节 mpv 自身音量（步进 ±2，显示 OSD 提示），左半屏不响应。
+  - 新增 `src/common/scripts/right-wheel-volume.lua`，三套语言输入配置中的 `WHEEL_UP` / `WHEEL_DOWN` 改为调用该脚本
+  - `src/mpv.conf` 中 `volume-max` 由 120 调整为 200
 - **关闭 celebi 的 autofit 记忆**：`src/common/script-opts/celebi.conf` 中 `autofit=no`，避免启动时从运行态 `celebi.txt` 恢复旧窗口尺寸
 - `.gitignore` 追加运行态文件排除项：`cache/`、`watch_later/`、`recent.json`、`danmaku-history.json`、`celebi.txt`、`switch-opts-backup.json`、`backup-*/`、`*.bak`
 
