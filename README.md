@@ -26,6 +26,7 @@
   - 亮度调节通过新增的 `src/common/scripts/brightness-helper.ps1` 常驻 PowerShell 子进程完成（使用 Windows 自带 PowerShell 5.1，脚本启动后约 1 秒后台预热、首次使用无需等待冷启动；预热失败或 helper 退出后会按需重启；mpv 退出时通知退出并清理临时文件）：优先 DDC/CI，读取或写入失败时回退 WMI，均不支持时提示“当前显示器不支持亮度调节”，不降级 Gamma
   - `src/mpv.conf` 中 `volume-max` 由 120 调整为 200
 - **音量 / 亮度半透明 HUD**：新增 `src/common/scripts/volume-osd.lua`，使用 ASS 矢量图标自绘（不依赖图标字体）：音量 HUD 贴在画面右侧垂直居中靠边（喇叭图标 + 竖向音量条 + 百分比，进度条以 `volume-max`（当前 200）为满格并显示真实百分比，静音时显示静音图标与 0%），亮度 HUD 镜像贴在左侧（太阳图标 + 竖向亮度条 + 百分比）；约 1.2 秒无新变化后自动消失。脚本加载后与每次切换文件后 1 秒内的音量 / 静音变化不显示 HUD，避免启动恢复音量时闪现。
+- **播放结束回到开头并暂停**：`src/common/custom-opts.conf` 增加 `keep-open=yes`，新增 `src/common/scripts/rewind-on-eof.lua`，播放完最后一个视频（或单个视频）后自动跳回开头并保持暂停，方便直接再次播放，无需重新打开文件；播放列表中还有下一个文件时仍会正常自动播放。
 - **关闭 celebi 的 autofit 记忆**：`src/common/script-opts/celebi.conf` 中 `autofit=no`，避免启动时从运行态 `celebi.txt` 恢复旧窗口尺寸
 - `.gitignore` 追加运行态文件排除项：`cache/`、`watch_later/`、`recent.json`、`danmaku-history.json`、`celebi.txt`、`switch-opts-backup.json`、`backup-*/`、`*.bak`
 
