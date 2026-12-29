@@ -2178,8 +2178,24 @@ local function schedule_show_retry(attempt)
     end)
 end
 
+local pending_custom_items = nil
+
 local function show()
     if show_timer then show_timer:kill(); show_timer=nil end
+
+    -- 脚本可通过 show-items 临时提供一份菜单数据（如倍速菜单），显示时不再刷新动态菜单快照。
+    if pending_custom_items then
+        local custom = pending_custom_items
+        pending_custom_items = nil
+        if type(custom) == 'table' and #custom > 0 then
+            items = custom
+            clear_measure_cache()
+            normalize_menu(items)
+            items_dirty = false
+            display_menu()
+            return
+        end
+    end
 
     -- 先立即读取一次动态菜单快照；数据已就绪时直接显示，避免固定等待 30ms。
     local snapshot_ok = refresh_menu_snapshot()
@@ -2194,6 +2210,15 @@ local function show()
 end
 
 mp.register_script_message('show',show)
+mp.register_script_message('show-items',function(json)
+    local data, err = utils.parse_json(json)
+    if type(data) ~= 'table' or #data == 0 then
+        msg.warn('show-items: invalid menu data: ' .. tostring(err or 'empty'))
+        return
+    end
+    pending_custom_items = data
+    show()
+end)
 mp.register_script_message('hide',hide)
 mp.register_script_message('geometry-debug',function()
     local ow,oh=get_osd()

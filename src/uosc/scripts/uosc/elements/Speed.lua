@@ -91,7 +91,12 @@ function Speed:on_global_mouse_move()
 end
 
 function Speed:handle_cursor_up()
+	local dragging = self.dragging
 	self.dragging = nil
+	-- 单击（未拖动）弹出倍速菜单，拖动仍保持原有调速行为
+	if dragging and math.abs(dragging.distance) < 3 then
+		mp.commandv('script-message', 'speed-menu-open-uosc')
+	end
 	request_render()
 end
 

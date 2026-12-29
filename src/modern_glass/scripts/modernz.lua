@@ -321,7 +321,7 @@ local user_opts = {
     file_loop_mbtn_right_command = "osd-msg cycle-values loop-playlist inf no",
 
     -- speed button mouse actions
-    speed_mbtn_left_command = "osd-msg add speed 1",
+    speed_mbtn_left_command = "script-message speed-menu-open",
     speed_mbtn_right_command = "osd-msg set speed 1",
     speed_wheel_down_command = "osd-msg add speed -0.25",
     speed_wheel_up_command = "osd-msg add speed 0.25",
